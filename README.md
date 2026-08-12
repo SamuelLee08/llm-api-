@@ -9,7 +9,6 @@ pip3 install fastapi uvicorn pydantic openai
 export LLM_BASE_URL=https://openrouter.ai/api/v1
 export LLM_API_KEY=sk-or-v1-your-key
 export LLM_MODEL=openrouter/free
-export LLM_STUB=1
 uvicorn main:app --reload
 ```
 
@@ -19,16 +18,16 @@ uvicorn main:app --reload
 ```bash
 curl -X POST http://localhost:8000/triage \
   -H "Content-Type: application/json" \
-  -d '{"text": "My payment failed"}'
+  -d '{"text": "The login button is broken on mobile"}'
 ```
 
-Response (200):
+Response (200 - with LLM):
 ```json
 {
-  "category": "billing",
-  "urgency": "normal",
-  "confidence": 1.0,
-  "reason": "Stub mode enabled"
+  "category": "bug",
+  "urgency": "high",
+  "confidence": 0.95,
+  "reason": "Clear technical issue affecting login functionality"
 }
 ```
 
@@ -80,7 +79,3 @@ Response (400):
 
 **When unsure:**
 - Return "other" with confidence < 0.5
-EOFgit add main.py schema.py README.md
-git commit -m "Stage 1: endpoint, input validation, output schema, stub mode"
-git log --oneline
-
