@@ -14,6 +14,16 @@ app = FastAPI()
 def triage(input: TriageInput):
     """Classify a support message by category and urgency"""
     
+    # KILL SWITCH
+    if os.environ.get("LLM_ENABLED", "true").lower() == "false":
+        return TriageOutput(
+            category=CategoryEnum.OTHER,
+            urgency=UrgencyEnum.NORMAL,
+            confidence=0.0,
+            reason="LLM feature is currently disabled"
+        )
+    
+    # Check stub mode
     if os.environ.get("LLM_STUB") == "1":
         return TriageOutput(
             category=CategoryEnum.OTHER,
@@ -22,9 +32,17 @@ def triage(input: TriageInput):
             reason="Stub mode enabled"
         )
     
+    # Load prompt from file
     system_prompt = llm.load_prompt("triage-v1.md")
-    raw_response = llm.call_model(system_prompt, input.text)
     
+    # Call the LLM with logging and retries
+    raw_response, log_entry = llm.call_model_with_logging(system_prompt, input.text)
+    
+    # Handle timeout
+    if raw_response is None:
+        raise HTTPException(status_code=504, detail="LLM service timed out")
+    
+    # PARSE
     try:
         parsed = parse_json_response(raw_response)
     except ValueError as e:
@@ -32,11 +50,13 @@ def triage(input: TriageInput):
         print(f"Raw response: {raw_response}")
         raise HTTPException(status_code=422, detail="Model did not return valid JSON")
     
+    # VALIDATE
     output, validation_error = validate_output(parsed)
     
     if output:
         return output
     
+    # REPAIR ONCE
     print(f"Validation failed: {validation_error}")
     
     repaired = repair_output(
@@ -50,6 +70,7 @@ def triage(input: TriageInput):
         print("Repair succeeded")
         return repaired
     
+    # GIVE UP - Quarantine
     print(f"Repair failed for input: {input.text}")
     
     os.makedirs("logs", exist_ok=True)
