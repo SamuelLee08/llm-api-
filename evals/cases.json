@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "clear_bug",
+    "input": "The login button doesn't work on mobile",
+    "expected_output": {
+      "category": "bug",
+      "confidence": 0.9
+    }
+  },
+  {
+    "id": 2,
+    "name": "clear_billing",
+    "input": "I was charged twice for my subscription",
+    "expected_output": {
+      "category": "billing",
+      "confidence": 0.9
+    }
+  },
+  {
+    "id": 3,
+    "name": "ambiguous",
+    "input": "hmm idk",
+    "expected_output": {
+      "category": "other",
+      "confidence": 0.3
+    }
+  },
+  {
+    "id": 4,
+    "name": "feature_request",
+    "input": "Can you add dark mode?",
+    "expected_output": {
+      "category": "feature",
+      "confidence": 0.85
+    }
+  },
+  {
+    "id": 5,
+    "name": "technical_issue",
+    "input": "The app crashes when I upload a file",
+    "expected_output": {
+      "category": "bug",
+      "confidence": 0.95
+    }
+  },
+  {
+    "id": 6,
+    "name": "payment_issue",
+    "input": "My card was declined but I was still charged",
+    "expected_output": {
+      "category": "billing",
+      "confidence": 0.9
+    }
+  },
+  {
+    "id": 7,
+    "name": "vague_input",
+    "input": "xyz",
+    "expected_output": {
+      "category": "other",
+      "confidence": 0.2
+    }
+  },
+  {
+    "id": 8,
+    "name": "clear_feature",
+    "input": "Would love a calendar integration",
+    "expected_output": {
+      "category": "feature",
+      "confidence": 0.9
+    }
+  }
+]
